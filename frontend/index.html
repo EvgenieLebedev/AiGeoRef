@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Геопривязка снимка по подложке</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <h1>Геопривязка снимка</h1>
+  <ol class="steps">
+    <li data-step="1" class="active">1. Территория</li>
+    <li data-step="2">2. Снимок</li>
+    <li data-step="3">3. Контрольные точки</li>
+    <li data-step="4">4. Привязка</li>
+  </ol>
+</header>
+
+<main>
+  <!-- Step 1: choose territory -->
+  <section id="step1" class="panel active">
+    <div class="toolbar">
+      <span>Подложка:</span>
+      <select id="basemapSelect">
+        <option value="google">Google Satellite</option>
+        <option value="esri">Esri World Imagery</option>
+      </select>
+      <span class="hint">Зажмите кнопку «Рисовать рамку» и выделите территорию на карте.</span>
+      <button id="drawBtn">✏️ Рисовать рамку</button>
+      <button id="clearRectBtn" class="ghost">Очистить</button>
+      <span class="spacer"></span>
+      <span>Эталон:</span>
+      <select id="refSourceSelect">
+        <option value="esri">Esri (рекоменд.)</option>
+        <option value="google">Google</option>
+      </select>
+      <button id="fetchRefBtn" class="primary" disabled>Загрузить подложку →</button>
+    </div>
+    <div id="map"></div>
+    <div id="step1status" class="status"></div>
+  </section>
+
+  <!-- Step 2: upload image -->
+  <section id="step2" class="panel">
+    <div class="toolbar">
+      <input type="file" id="fileInput" accept="image/*,.tif,.tiff" />
+      <button id="uploadBtn" class="primary" disabled>Загрузить снимок →</button>
+      <span class="spacer"></span>
+      <button id="back1" class="ghost">← Назад</button>
+    </div>
+    <div id="uploadInfo" class="status"></div>
+    <div id="uploadPreviewWrap"><img id="uploadPreview" alt="" /></div>
+  </section>
+
+  <!-- Step 3: control points -->
+  <section id="step3" class="panel">
+    <div class="toolbar">
+      <button id="autoMatchBtn" class="primary">⚡ Авто-поиск точек</button>
+      <select id="detectorSelect" title="Детектор особенностей">
+        <option value="sift">SIFT</option>
+        <option value="akaze">AKAZE</option>
+        <option value="orb">ORB</option>
+      </select>
+      <button id="addPointBtn">➕ Добавить точку</button>
+      <button id="delPointBtn" class="ghost">🗑 Удалить выбранную</button>
+      <button id="clearPointsBtn" class="ghost">Очистить все</button>
+      <span class="spacer"></span>
+      <span id="matchStats" class="hint"></span>
+      <button id="back2" class="ghost">← Назад</button>
+      <button id="toStep4" class="primary" disabled>Далее →</button>
+    </div>
+    <div id="editorHint" class="status">
+      Колесо — зум, перетаскивание — панорама. «Добавить точку»: кликните сначала
+      на снимке (слева), затем на подложке (справа).
+    </div>
+    <div class="editor">
+      <div class="editor-pane">
+        <div class="pane-label">Ваш снимок</div>
+        <canvas id="canvasImg"></canvas>
+      </div>
+      <div class="editor-pane">
+        <div class="pane-label">Подложка (эталон)</div>
+        <canvas id="canvasRef"></canvas>
+      </div>
+    </div>
+    <div id="pointTable"></div>
+  </section>
+
+  <!-- Step 4: georeference -->
+  <section id="step4" class="panel">
+    <div class="toolbar">
+      <span>Трансформация:</span>
+      <select id="methodSelect">
+        <option value="polynomial:1">Аффинная (полином 1)</option>
+        <option value="polynomial:2">Полином 2</option>
+        <option value="polynomial:3">Полином 3</option>
+        <option value="tps">Thin Plate Spline (локальная)</option>
+      </select>
+      <span>СК:</span>
+      <select id="crsSelect">
+        <option value="4326">EPSG:4326 (WGS84)</option>
+        <option value="3857">EPSG:3857 (Web Mercator)</option>
+      </select>
+      <button id="runGeorefBtn" class="primary">🌍 Выполнить привязку</button>
+      <span class="spacer"></span>
+      <button id="back3" class="ghost">← Назад</button>
+    </div>
+    <div id="georefStatus" class="status"></div>
+    <div id="georefResult"></div>
+  </section>
+</main>
+
+<div id="overlay" class="overlay hidden"><div class="spinner"></div><div id="overlayText">Обработка…</div></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="editor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
